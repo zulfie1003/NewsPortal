@@ -1,0 +1,41 @@
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import Home from './pages/Home.jsx';
+import Article from './pages/Article.jsx';
+import Listing from './pages/Listing.jsx';
+import AdminLogin from './pages/AdminLogin.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
+import AdminArticles from './pages/AdminArticles.jsx';
+import AdminEditor from './pages/AdminEditor.jsx';
+import LiveTv from './pages/LiveTv.jsx';
+import AdminPreview from './pages/AdminPreview.jsx';
+import About from './pages/About.jsx';
+import Contact from './pages/Contact.jsx';
+import { LanguageProvider, useLanguage } from './language.jsx';
+import './index.css';
+const pages = [['/india','India',{ country: 'India' }],['/world','World',{ world: 1 }],['/uttar-pradesh','उत्तर प्रदेश',{ state: 'Uttar Pradesh' }],
+  ['/uttar-pradesh/maharajganj','महाराजगंज',{ state: 'Uttar Pradesh', district: 'Maharajganj' }]];
+function App() {
+  const { t } = useLanguage();
+  return <BrowserRouter><Layout><Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/news/:slug" element={<Article />} />
+    <Route path="/latest" element={<Listing title={t('latestNews')} params={{}} />} />
+    <Route path="/shorts" element={<Listing title={t('shorts')} params={{ format: 'short' }} />} />
+    <Route path="/videos" element={<Listing title={t('videos')} params={{ format: 'video' }} />} />
+    <Route path="/images" element={<Listing title={t('imageNews')} params={{ media: 'image' }} />} />
+    <Route path="/live-tv" element={<LiveTv />} />
+    <Route path="/about" element={<About />} />
+    <Route path="/contact" element={<Contact />} />
+    <Route path="/wp-admin/login" element={<AdminLogin />} />
+    <Route path="/wp-admin" element={<AdminDashboard />} />
+    <Route path="/wp-admin/articles" element={<AdminArticles />} />
+    <Route path="/wp-admin/articles/:id" element={<AdminEditor />} />
+    <Route path="/wp-admin/preview" element={<AdminPreview />} />
+    {pages.map(([path, title, params]) => <Route key={path} path={path} element={<Listing title={title} params={params} />} />)}
+    <Route path="/category/:name" element={<Listing />} />
+    <Route path="*" element={<p>{t('pageNotFound')}</p>} />
+  </Routes></Layout></BrowserRouter>;
+}
+createRoot(document.getElementById('root')).render(<LanguageProvider><App /></LanguageProvider>);

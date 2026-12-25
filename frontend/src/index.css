@@ -1,0 +1,6 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body { font-family: Mukta, sans-serif; }
+.ticker { display: flex; width: max-content; animation: move 40s linear infinite; }
+.wrap:hover .ticker, .wrap:focus-within .ticker { animation-play-state: paused; }
+@keyframes move { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker { animation: none; } .wrap { overflow-x: auto; } }
