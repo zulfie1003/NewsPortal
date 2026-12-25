@@ -1,24 +1,50 @@
 # Bharat Drishti
-Needs Node 20+ and MongoDB (`docker compose up -d`).
 
-    cd backend && npm install && cp .env.example .env && npm run seed && npm run dev
-    cd frontend && npm install && npm run dev      # http://127.0.0.1:5173
+Hindi/English news platform with a React frontend, Express API, MongoDB, and a protected editorial workspace.
 
-`npm run seed` deletes and recreates demo articles only.
+## Local development
 
-API: GET /api/news (category, state, district, country, world=1, cursor),
-/api/news/breaking, /trending, /featured, /:slug
+Requires Node 20+ and MongoDB.
 
-The API runs on port 5001 by default (port 5000 is commonly reserved by AirPlay on macOS).
-To use another API address, set `VITE_API_PROXY_TARGET` in `frontend/.env`.
+```sh
+docker compose up -d
+cd backend && cp .env.example .env && npm ci && npm run dev
+cd frontend && npm ci && npm run dev
+```
 
-Test: open http://127.0.0.1:5001/api/news/breaking, then the site.
+Set a unique `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 16 characters), and `JWT_SECRET` (at least 32 random characters) in `backend/.env`. The first API start creates the administrator. Do not run `npm run seed` against a production database: it replaces demo articles.
 
-## Admin login
+## Production deployment
 
-Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 10 characters), and a random `JWT_SECRET` (at least 32 characters) in `backend/.env` before starting the API. The first API start creates that admin account. Open `/wp-admin/login` to sign in. Change the example password before deploying.
+The included production stack runs the public site behind nginx. MongoDB and the API are private Docker services; only nginx is exposed on `127.0.0.1:8080` for a host-level TLS proxy such as Caddy, nginx, or your cloud load balancer.
 
-Authenticated admins can manage articles at `/wp-admin/articles`: create, edit, save drafts, publish, unpublish, and delete posts. They can upload featured images and galleries (JPG, PNG, WebP, GIF; 50 MB maximum), and can attach YouTube, Instagram, or Facebook links for videos, shorts, and live posts. All writing and image-upload endpoints require an admin token; public visitors can only read published articles.
+1. Provision a Linux host with Docker Compose and configure HTTPS/TLS at your public edge.
+2. Copy `.env.production.example` to `.env.production`; use a password manager or secret manager to generate every value. Keep this file private. Database values must use only letters, numbers, hyphens, and underscores because they are embedded in the MongoDB connection URL.
+3. Start the stack:
 
-Not built yet: search, geolocation,
-preferences, language switch, weather, district selector, SEO/sitemap, caching.
+   ```sh
+   docker compose --env-file .env.production -f docker-compose.production.yml up -d --build
+   ```
+
+4. Point your TLS proxy at `http://127.0.0.1:8080`, then verify `https://your-domain/healthz` and `https://your-domain/readyz`.
+5. Sign in at `/wp-admin/login`, remove all demo articles, and publish real editorial content.
+
+The production compose file uses durable Docker volumes for MongoDB and uploads. Back up both volumes off-host before launch and test restoring them. For high availability, replace the self-hosted MongoDB and upload volume with managed database and object-storage services.
+
+## Operations checklist
+
+- Configure DNS, HTTPS, firewall rules, and external uptime/error monitoring.
+- Back up MongoDB and uploaded media daily; periodically perform a restore drill.
+- Rotate `JWT_SECRET`, database credentials, and the admin password according to your security policy.
+- Apply dependency and image updates regularly; the GitHub Actions workflow verifies builds, syntax, tests, and dependency advisories on every change.
+- Keep the API private behind the included proxy. The production stack expects one TLS edge proxy plus nginx (`TRUST_PROXY_HOPS=2`); change this only if your proxy topology differs.
+
+## Verification
+
+```sh
+cd backend && npm test && npm audit --audit-level=high
+cd frontend && npm run build && npm audit --audit-level=high
+docker compose --env-file .env.production -f docker-compose.production.yml config
+```
+
+Public API: `GET /api/news` (with category, state, district, country, world, format, media, cursor), `/breaking`, `/trending`, `/featured`, and `/:slug`.

@@ -5,6 +5,8 @@ import Admin from './models/Admin.js';
 const scrypt = promisify(crypto.scrypt);
 const tokenLifetime = 60 * 60 * 8;
 
+export const sessionCookieName = 'bd_admin_session';
+
 function secret() {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)
     throw new Error('JWT_SECRET must be at least 32 characters long.');
@@ -47,8 +49,23 @@ export function readToken(token) {
   } catch { return null; }
 }
 
+function cookieValue(req, name) {
+  const prefix = `${name}=`;
+  return String(req.headers.cookie || '').split(/;\s*/).find((part) => part.startsWith(prefix))?.slice(prefix.length);
+}
+
+export function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/api',
+    maxAge: tokenLifetime * 1000,
+  };
+}
+
 export async function requireAdmin(req, res, next) {
-  const token = req.get('authorization')?.replace(/^Bearer\s+/i, '');
+  const token = cookieValue(req, sessionCookieName) || req.get('authorization')?.replace(/^Bearer\s+/i, '');
   const claims = readToken(token);
   if (!claims) return res.status(401).json({ error: 'Authentication required.' });
   const admin = await Admin.findById(claims.sub).lean();
@@ -61,7 +78,7 @@ export async function ensureInitialAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be configured.');
-  if (password.length < 10) throw new Error('ADMIN_PASSWORD must be at least 10 characters long.');
+  if (password.length < 16) throw new Error('ADMIN_PASSWORD must be at least 16 characters long.');
   if (!await Admin.exists({ email })) {
     await Admin.create({ email, passwordHash: await hashPassword(password) });
     console.log(`Created initial admin account for ${email}`);

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import Admin from '../models/Admin.js';
-import { createToken, passwordsMatch, requireAdmin } from '../auth.js';
+import { createToken, passwordsMatch, requireAdmin, sessionCookieName, sessionCookieOptions } from '../auth.js';
 
 const router = Router();
 const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
@@ -13,9 +13,15 @@ router.post('/login', loginLimit, async (req, res, next) => {
     const admin = email && password && await Admin.findOne({ email }).select('+passwordHash');
     if (!admin || !await passwordsMatch(password, admin.passwordHash))
       return res.status(401).json({ error: 'Invalid email or password.' });
-    return res.json({ token: createToken(admin), admin: { email: admin.email, name: admin.name } });
+    res.set('Cache-Control', 'no-store');
+    res.cookie(sessionCookieName, createToken(admin), sessionCookieOptions());
+    return res.json({ admin: { email: admin.email, name: admin.name } });
   } catch (error) { next(error); }
 });
 
-router.get('/me', requireAdmin, (req, res) => res.json({ email: req.admin.email, name: req.admin.name }));
+router.get('/me', requireAdmin, (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ email: req.admin.email, name: req.admin.name }); });
+router.post('/logout', (req, res) => {
+  res.clearCookie(sessionCookieName, sessionCookieOptions());
+  res.status(204).end();
+});
 export default router;

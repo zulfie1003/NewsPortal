@@ -23,7 +23,7 @@ export default function Layout({ children }) {
         {nav.map(([label, to]) => <NavLink key={to} to={to} end className={({ isActive }) => `block px-3 py-2 font-semibold ${isActive ? 'bg-brand' : ''}`}>{t(label)}</NavLink>)}
       </nav>
       {data.length > 0 && <div className="flex border-b-2 border-brand">
-        <strong className="bg-brand text-white px-3 py-1 shrink-0 z-10">{t('breaking')}</strong>
+        <strong className="bg-brand text-white px-3 py-1 shrink-0 z-10">{t('breaking').replace(/\s*\((DEMO|डेमो)\)/, '')}</strong>
         <div className="wrap overflow-hidden flex-1"><div className="ticker py-1">
           {[...data, ...data].map((n, i) => <Link key={i} to={`/news/${n.slug}`} className="px-8 whitespace-nowrap">{n.title}</Link>)}
         </div></div>

@@ -1,6 +1,8 @@
-const key = 'bd-admin-token';
+const key = 'bd-admin-session';
 
-export const getToken = () => localStorage.getItem(key);
-export const setToken = (token) => localStorage.setItem(key, token);
-export const clearToken = () => localStorage.removeItem(key);
-export const adminHeaders = () => ({ Authorization: `Bearer ${getToken()}` });
+// Authentication itself lives only in a Secure, HttpOnly cookie set by the API.
+// This marker is not a credential; it simply avoids an unnecessary request while navigating.
+export const getToken = () => sessionStorage.getItem(key);
+export const setToken = () => sessionStorage.setItem(key, 'active');
+export const clearToken = () => sessionStorage.removeItem(key);
+export const adminHeaders = () => ({});

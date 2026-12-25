@@ -15,7 +15,7 @@ export default function AdminLogin() {
     setLoading(true); setError('');
     try {
       const { data } = await axios.post('/api/auth/login', { email, password });
-      setToken(data.token);
+      setToken();
       navigate('/wp-admin');
     } catch (requestError) {
       setError(requestError.response?.data?.error || 'Unable to sign in. Please try again.');

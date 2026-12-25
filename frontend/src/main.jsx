@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Article from './pages/Article.jsx';
@@ -13,9 +15,18 @@ import AdminPreview from './pages/AdminPreview.jsx';
 import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
 import { LanguageProvider, useLanguage } from './language.jsx';
+import { clearToken, setToken } from './auth.js';
 import './index.css';
 const pages = [['/india','India',{ country: 'India' }],['/world','World',{ world: 1 }],['/uttar-pradesh','उत्तर प्रदेश',{ state: 'Uttar Pradesh' }],
   ['/uttar-pradesh/maharajganj','महाराजगंज',{ state: 'Uttar Pradesh', district: 'Maharajganj' }]];
+function AdminGuard({ children }) {
+  const [allowed, setAllowed] = useState();
+  useEffect(() => {
+    axios.get('/api/auth/me').then(() => { setToken(); setAllowed(true); }).catch(() => { clearToken(); setAllowed(false); });
+  }, []);
+  if (allowed === undefined) return <p className="p-4">Checking session…</p>;
+  return allowed ? children : <Navigate to="/wp-admin/login" replace />;
+}
 function App() {
   const { t } = useLanguage();
   return <BrowserRouter><Layout><Routes>
@@ -29,10 +40,10 @@ function App() {
     <Route path="/about" element={<About />} />
     <Route path="/contact" element={<Contact />} />
     <Route path="/wp-admin/login" element={<AdminLogin />} />
-    <Route path="/wp-admin" element={<AdminDashboard />} />
-    <Route path="/wp-admin/articles" element={<AdminArticles />} />
-    <Route path="/wp-admin/articles/:id" element={<AdminEditor />} />
-    <Route path="/wp-admin/preview" element={<AdminPreview />} />
+    <Route path="/wp-admin" element={<AdminGuard><AdminDashboard /></AdminGuard>} />
+    <Route path="/wp-admin/articles" element={<AdminGuard><AdminArticles /></AdminGuard>} />
+    <Route path="/wp-admin/articles/:id" element={<AdminGuard><AdminEditor /></AdminGuard>} />
+    <Route path="/wp-admin/preview" element={<AdminGuard><AdminPreview /></AdminGuard>} />
     {pages.map(([path, title, params]) => <Route key={path} path={path} element={<Listing title={title} params={params} />} />)}
     <Route path="/category/:name" element={<Listing />} />
     <Route path="*" element={<p>{t('pageNotFound')}</p>} />
