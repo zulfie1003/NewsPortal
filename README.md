@@ -1,4 +1,4 @@
-# Bharat Drishti (demo content only)
+# Bharat Drishti
 Needs Node 20+ and MongoDB (`docker compose up -d`).
 
     cd backend && npm install && cp .env.example .env && npm run seed && npm run dev
