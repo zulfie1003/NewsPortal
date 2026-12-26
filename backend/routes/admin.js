@@ -1,7 +1,3 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import { promises as fsPromises } from 'node:fs';
-import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
 import mongoose from 'mongoose';
@@ -11,16 +7,13 @@ import SiteSettings from '../models/SiteSettings.js';
 import { siteDefaults } from '../config/siteDefaults.js';
 import { requireAdmin } from '../auth.js';
 import { requestOriginIsAllowed } from '../config/origin.js';
+import { imageUploadError, maxUploadBytes, uploadImageToCloudinary } from '../services/cloudinary.js';
 
+export function createAdminRouter({ uploadImage = uploadImageToCloudinary } = {}) {
 const router = Router();
-// In production this can point at a persistent disk (for example, Render's
-// /var/data/uploads). Locally and in Docker it continues to use ./uploads.
-const uploadDirectory = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
-fs.mkdirSync(uploadDirectory, { recursive: true });
 const acceptedTypes = new Map([
   ['image/jpeg', '.jpg'], ['image/png', '.png'], ['image/webp', '.webp'], ['image/gif', '.gif'],
 ]);
-const maxUploadBytes = 10 * 1024 * 1024;
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: maxUploadBytes, files: 1, fields: 10 },
@@ -35,14 +28,6 @@ function requireSameOrigin(req, res, next) {
 function validId(req, res, next) {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid resource identifier.' });
   return next();
-}
-
-function imageExtension(buffer) {
-  if (buffer.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return '.jpg';
-  if (buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return '.png';
-  if (buffer.subarray(0, 6).toString('ascii') === 'GIF87a' || buffer.subarray(0, 6).toString('ascii') === 'GIF89a') return '.gif';
-  if (buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP') return '.webp';
-  return null;
 }
 
 router.use(requireSameOrigin, requireAdmin, (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -151,12 +136,13 @@ router.delete('/articles/:id', validId, safe(async (req, res) => {
 }));
 
 router.post('/media', upload.single('file'), safe(async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'Upload a JPG, PNG, WebP, or GIF image up to 10 MB.' });
-  const extension = imageExtension(req.file.buffer);
-  if (!extension || extension !== acceptedTypes.get(req.file.mimetype)) return res.status(400).json({ error: 'The file contents do not match the declared image type.' });
-  const filename = `${crypto.randomUUID()}${extension}`;
-  await fsPromises.writeFile(path.join(uploadDirectory, filename), req.file.buffer, { flag: 'wx' });
-  return res.status(201).json({ url: `/uploads/${filename}`, type: req.file.mimetype, size: req.file.size });
+  const validationError = imageUploadError(req.file);
+  if (validationError) return res.status(400).json({ error: validationError });
+  const result = await uploadImage(req.file);
+  return res.status(201).json({ url: result.secure_url, type: req.file.mimetype, size: req.file.size });
 }));
 
-export default router;
+return router;
+}
+
+export default createAdminRouter();
