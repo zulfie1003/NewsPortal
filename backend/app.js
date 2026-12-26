@@ -17,7 +17,8 @@ app.set('trust proxy', Number.isInteger(proxyHops) && proxyHops >= 0 ? proxyHops
 app.use(helmet(), compression());
 app.use(cors);
 app.use(express.json({ limit: '20kb' }));
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads'), { maxAge: '7d' }));
+const uploadDirectory = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
+app.use('/uploads', express.static(uploadDirectory, { maxAge: '7d' }));
 app.use('/api', rateLimit({ windowMs: 60000, limit: 300 }));
 app.get('/healthz', (req, res) => res.json({ status: 'ok' }));
 app.get('/readyz', (req, res) => {
