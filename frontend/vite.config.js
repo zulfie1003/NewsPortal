@@ -12,8 +12,9 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
-        '/api': { target: apiTarget, changeOrigin: true },
-        '/uploads': { target: apiTarget, changeOrigin: true },
+        // Preserve the browser host so the API can verify same-origin admin requests in development.
+        '/api': { target: apiTarget, changeOrigin: false },
+        '/uploads': { target: apiTarget, changeOrigin: false },
       },
     },
   };

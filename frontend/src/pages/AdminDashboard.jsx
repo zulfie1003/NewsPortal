@@ -20,7 +20,7 @@ export default function AdminDashboard() {
   if (!data) return <p>Loading admin dashboard…</p>;
   const stats = [['Total articles', data.totalArticles], ['Published', data.publishedArticles], ['Drafts', data.draftArticles]];
   return <section>
-    <div className="mb-5 flex items-center justify-between"><h1 className="text-2xl font-extrabold text-navy">Admin dashboard</h1><div className="flex gap-3"><Link to="/wp-admin/articles" className="rounded bg-brand px-3 py-1 font-semibold text-white">Manage articles</Link>
+    <div className="mb-5 flex items-center justify-between"><h1 className="text-2xl font-extrabold text-navy">Admin dashboard</h1><div className="flex flex-wrap gap-3"><Link to="/wp-admin/articles" className="rounded bg-brand px-3 py-1 font-semibold text-white">Manage articles</Link><Link to="/wp-admin/messages" className="rounded border border-navy px-3 py-1 text-navy">Contact messages</Link><Link to="/wp-admin/site-details" className="rounded border border-navy px-3 py-1 text-navy">Site details</Link>
       <button onClick={async () => { await axios.post('/api/auth/logout'); clearToken(); navigate('/wp-admin/login'); }} className="rounded border border-navy px-3 py-1 text-navy">Sign out</button></div></div>
     <div className="grid gap-4 sm:grid-cols-3">{stats.map(([label, value]) => <div key={label} className="rounded border bg-white p-4 shadow-sm"><p className="text-sm text-gray-500">{label}</p><p className="text-3xl font-extrabold text-navy">{value}</p></div>)}</div>
     <h2 className="mt-8 border-b-4 border-brand text-xl font-extrabold text-navy">Recently updated</h2>

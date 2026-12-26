@@ -32,8 +32,9 @@ function Feed({ params, labels }) {
   </>);
 }
 export default function Listing({ title, params }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { name } = useParams();
   const p = params || { category: name };
-  return <section><h1 className="text-2xl font-extrabold text-navy border-b-4 border-brand mb-4">{title || name}</h1><Feed key={JSON.stringify(p)} params={p} labels={{ t }} /></section>;
+  const filteredParams = { ...p, language };
+  return <section><h1 className="text-2xl font-extrabold text-navy border-b-4 border-brand mb-4">{title || name}</h1><Feed key={JSON.stringify(filteredParams)} params={filteredParams} labels={{ t }} /></section>;
 }

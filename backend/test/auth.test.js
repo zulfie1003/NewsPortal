@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createToken, readToken, sessionCookieOptions } from '../auth.js';
+import { createToken, isStrongPassword, readToken, sessionCookieOptions } from '../auth.js';
 
 process.env.JWT_SECRET = 'a-production-test-secret-that-is-at-least-32-characters';
 
@@ -16,4 +16,10 @@ test('production sessions use secure, HttpOnly, same-site cookies', () => {
   const options = sessionCookieOptions();
   process.env.NODE_ENV = prior;
   assert.deepEqual({ httpOnly: options.httpOnly, secure: options.secure, sameSite: options.sameSite, path: options.path }, { httpOnly: true, secure: true, sameSite: 'strict', path: '/api' });
+});
+
+test('initial admin passwords require a strong passphrase', () => {
+  assert.equal(isStrongPassword('short'), false);
+  assert.equal(isStrongPassword('alllowercasepassword1'), false);
+  assert.equal(isStrongPassword('StrongPassword123'), true);
 });

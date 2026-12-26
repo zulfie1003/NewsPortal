@@ -7,6 +7,7 @@ import news from './routes/news.js';
 import auth from './routes/auth.js';
 import admin from './routes/admin.js';
 import contact from './routes/contact.js';
+import site from './routes/site.js';
 const app = express();
 app.disable('x-powered-by');
 // Production may have nginx plus one TLS edge proxy. Keep this configurable for the actual topology.
@@ -24,6 +25,7 @@ app.get('/readyz', (req, res) => {
 app.use('/api/auth', auth);
 app.use('/api/admin', admin);
 app.use('/api/contact', contact);
+app.use('/api/site', site);
 app.use('/api/news', news);
 app.use((err, req, res, next) => {
   console.error(err);

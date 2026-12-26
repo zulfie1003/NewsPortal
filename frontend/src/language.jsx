@@ -16,7 +16,7 @@ copy.hi.uploadImagesHelp = 'केवल मुख्य और गैलरी 
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(() => localStorage.getItem('ct-news-language') || 'hi');
+  const [language, setLanguage] = useState(() => localStorage.getItem('ct-news-language') || 'en');
   useEffect(() => { localStorage.setItem('ct-news-language', language); document.documentElement.lang = language; }, [language]);
   const value = useMemo(() => ({ language, setLanguage, t: (key) => copy[language][key] || key }), [language]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

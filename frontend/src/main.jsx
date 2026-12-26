@@ -12,6 +12,8 @@ import AdminArticles from './pages/AdminArticles.jsx';
 import AdminEditor from './pages/AdminEditor.jsx';
 import LiveTv from './pages/LiveTv.jsx';
 import AdminPreview from './pages/AdminPreview.jsx';
+import AdminMessages from './pages/AdminMessages.jsx';
+import AdminSiteDetails from './pages/AdminSiteDetails.jsx';
 import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
 import { LanguageProvider, useLanguage } from './language.jsx';
@@ -44,6 +46,8 @@ function App() {
     <Route path="/wp-admin/articles" element={<AdminGuard><AdminArticles /></AdminGuard>} />
     <Route path="/wp-admin/articles/:id" element={<AdminGuard><AdminEditor /></AdminGuard>} />
     <Route path="/wp-admin/preview" element={<AdminGuard><AdminPreview /></AdminGuard>} />
+    <Route path="/wp-admin/messages" element={<AdminGuard><AdminMessages /></AdminGuard>} />
+    <Route path="/wp-admin/site-details" element={<AdminGuard><AdminSiteDetails /></AdminGuard>} />
     {pages.map(([path, title, params]) => <Route key={path} path={path} element={<Listing title={title} params={params} />} />)}
     <Route path="/category/:name" element={<Listing />} />
     <Route path="*" element={<p>{t('pageNotFound')}</p>} />

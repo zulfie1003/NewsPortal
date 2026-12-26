@@ -7,6 +7,10 @@ const tokenLifetime = 60 * 60 * 8;
 
 export const sessionCookieName = 'ct_news_admin_session';
 
+export function isStrongPassword(password) {
+  return typeof password === 'string' && password.length >= 16 && /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password);
+}
+
 function secret() {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)
     throw new Error('JWT_SECRET must be at least 32 characters long.');
@@ -78,7 +82,7 @@ export async function ensureInitialAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be configured.');
-  if (password.length < 16) throw new Error('ADMIN_PASSWORD must be at least 16 characters long.');
+  if (!isStrongPassword(password)) throw new Error('ADMIN_PASSWORD must be at least 16 characters and include uppercase, lowercase, and a number.');
   if (!await Admin.exists({ email })) {
     await Admin.create({ email, passwordHash: await hashPassword(password) });
     console.log(`Created initial admin account for ${email}`);

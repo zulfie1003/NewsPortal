@@ -7,6 +7,8 @@ import multer from 'multer';
 import mongoose from 'mongoose';
 import News from '../models/News.js';
 import ContactMessage from '../models/ContactMessage.js';
+import SiteSettings from '../models/SiteSettings.js';
+import { siteDefaults } from '../config/siteDefaults.js';
 import { requireAdmin } from '../auth.js';
 
 const router = Router();
@@ -96,6 +98,34 @@ router.get('/articles', safe(async (req, res) => {
 
 router.get('/messages', safe(async (req, res) => {
   res.json(await ContactMessage.find().sort({ createdAt: -1 }).limit(100).lean());
+}));
+
+const profile = (value) => ({
+  name: clean(value?.name), role: clean(value?.role), bio: clean(value?.bio), image: clean(value?.image),
+});
+const externalUrl = (value) => {
+  const url = clean(value);
+  if (!url) return '';
+  try { return ['http:', 'https:'].includes(new URL(url).protocol) ? url : null; } catch { return null; }
+};
+
+router.get('/settings', safe(async (req, res) => {
+  const settings = await SiteSettings.findOne({ key: 'site' }).lean();
+  res.json(settings || siteDefaults);
+}));
+
+router.put('/settings', safe(async (req, res) => {
+  const founder = profile(req.body?.founder);
+  const coFounder = profile(req.body?.coFounder);
+  const mission = clean(req.body?.mission);
+  const vision = clean(req.body?.vision);
+  const social = Object.fromEntries(['instagram', 'facebook', 'youtube', 'x'].map((key) => [key, externalUrl(req.body?.social?.[key])]));
+  const whatsapp = clean(req.body?.social?.whatsapp).replace(/\D/g, '');
+  if (![founder.image, coFounder.image].every(isImageUrl)) throw Object.assign(new Error('Profile photos must be http(s) URLs or uploaded image files.'), { status: 400 });
+  if (Object.values(social).some((url) => url === null)) throw Object.assign(new Error('Social media links must be valid http(s) URLs.'), { status: 400 });
+  if (clean(req.body?.social?.whatsapp) && (whatsapp.length < 8 || whatsapp.length > 15)) throw Object.assign(new Error('Enter a WhatsApp number with country code.'), { status: 400 });
+  const settings = await SiteSettings.findOneAndUpdate({ key: 'site' }, { founder, coFounder, mission, vision, social: { ...social, whatsapp } }, { upsert: true, new: true, runValidators: true }).lean();
+  res.json(settings);
 }));
 
 router.get('/articles/:id', validId, safe(async (req, res) => {
