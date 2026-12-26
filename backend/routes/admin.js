@@ -10,6 +10,7 @@ import ContactMessage from '../models/ContactMessage.js';
 import SiteSettings from '../models/SiteSettings.js';
 import { siteDefaults } from '../config/siteDefaults.js';
 import { requireAdmin } from '../auth.js';
+import { requestOriginIsAllowed } from '../config/origin.js';
 
 const router = Router();
 const uploadDirectory = path.join(process.cwd(), 'uploads');
@@ -25,11 +26,7 @@ const upload = multer({
 });
 
 function requireSameOrigin(req, res, next) {
-  const origin = req.get('origin');
-  if (!origin) return next();
-  try {
-    if (new URL(origin).host === req.get('host')) return next();
-  } catch { /* invalid origins are rejected below */ }
+  if (requestOriginIsAllowed(req)) return next();
   return res.status(403).json({ error: 'Cross-site requests are not allowed.' });
 }
 

@@ -2,13 +2,12 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import Admin from '../models/Admin.js';
 import { createToken, passwordsMatch, requireAdmin, sessionCookieName, sessionCookieOptions } from '../auth.js';
+import { requestOriginIsAllowed } from '../config/origin.js';
 
 const router = Router();
 const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false });
 const sameOrigin = (req, res, next) => {
-  const origin = req.get('origin');
-  if (!origin) return next();
-  try { if (new URL(origin).host === req.get('host')) return next(); } catch { /* rejected below */ }
+  if (requestOriginIsAllowed(req)) return next();
   return res.status(403).json({ error: 'Cross-site requests are not allowed.' });
 };
 

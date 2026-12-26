@@ -48,3 +48,7 @@ docker compose --env-file .env.production -f docker-compose.production.yml confi
 ```
 
 Public API: `GET /api/news` (with category, state, district, country, world, format, media, cursor), `/breaking`, `/trending`, `/featured`, and `/:slug`.
+
+### Separate frontend and API hosts
+
+If the frontend and API are deployed to different domains (for example, two Render services), set `FRONTEND_ORIGIN` on the API to the exact frontend origin, such as `https://ct-news-frontend.onrender.com`. The API then permits credentialed requests only from that origin. Set `VITE_API_URL` during the frontend build to the API origin (for example `https://ct-news-backend.onrender.com`); see `frontend/.env.production.example`. Deploy both services with HTTPS.

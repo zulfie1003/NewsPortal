@@ -8,12 +8,14 @@ import auth from './routes/auth.js';
 import admin from './routes/admin.js';
 import contact from './routes/contact.js';
 import site from './routes/site.js';
+import { cors } from './config/origin.js';
 const app = express();
 app.disable('x-powered-by');
 // Production may have nginx plus one TLS edge proxy. Keep this configurable for the actual topology.
 const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 1);
 app.set('trust proxy', Number.isInteger(proxyHops) && proxyHops >= 0 ? proxyHops : 1);
 app.use(helmet(), compression());
+app.use(cors);
 app.use(express.json({ limit: '20kb' }));
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads'), { maxAge: '7d' }));
 app.use('/api', rateLimit({ windowMs: 60000, limit: 300 }));
