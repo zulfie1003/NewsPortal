@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { Writable } from 'node:stream';
 import express from 'express';
-import { createToken } from '../auth.js';
+import { createToken, sessionCookieName } from '../auth.js';
 import Admin from '../models/Admin.js';
+import News from '../models/News.js';
 import { createAdminRouter } from '../routes/admin.js';
 import { imageUploadError, maxUploadBytes, uploadImageToCloudinary } from '../services/cloudinary.js';
 
@@ -103,7 +104,7 @@ test('POST /api/admin/media returns the permanent Cloudinary URL to the editor',
     form.append('file', new Blob([png], { type: 'image/png' }), 'photo.png');
     const token = createToken({ _id: '507f1f77bcf86cd799439011', email: 'admin@example.com' });
     const response = await fetch(`http://127.0.0.1:${port}/api/admin/media`, {
-      method: 'POST', body: form, headers: { Authorization: `Bearer ${token}` },
+      method: 'POST', body: form, headers: { Cookie: `${sessionCookieName}=${token}` },
     });
     assert.equal(response.status, 201);
     assert.deepEqual(await response.json(), {
@@ -114,5 +115,33 @@ test('POST /api/admin/media returns the permanent Cloudinary URL to the editor',
     server.closeAllConnections();
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     Admin.findById = originalFindById;
+  }
+});
+
+test('admin dashboard accepts the same secure session cookie', async () => {
+  const originalFindById = Admin.findById;
+  const originalCountDocuments = News.countDocuments;
+  const originalFind = News.find;
+  Admin.findById = () => ({ lean: async () => ({ _id: '507f1f77bcf86cd799439011', email: 'admin@example.com' }) });
+  News.countDocuments = async () => 0;
+  News.find = () => ({ select() { return this; }, sort() { return this; }, limit() { return this; }, lean: async () => [] });
+  const app = express();
+  app.use('/api/admin', createAdminRouter());
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const token = createToken({ _id: '507f1f77bcf86cd799439011', email: 'admin@example.com' });
+    const { port } = server.address();
+    const response = await fetch(`http://127.0.0.1:${port}/api/admin/dashboard`, {
+      headers: { Cookie: `${sessionCookieName}=${token}` },
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { totalArticles: 0, publishedArticles: 0, draftArticles: 0, recentArticles: [] });
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    Admin.findById = originalFindById;
+    News.countDocuments = originalCountDocuments;
+    News.find = originalFind;
   }
 });

@@ -19,9 +19,9 @@ import Contact from './pages/Contact.jsx';
 import { LanguageProvider, useLanguage } from './language.jsx';
 import { clearToken, setToken } from './auth.js';
 import './index.css';
-// Required when the frontend and API use different trusted hostnames, such as Render services.
+// API requests deliberately stay same-origin. Render proxies /api/* to the API
+// service, allowing the secure Strict session cookie to remain first-party.
 axios.defaults.withCredentials = true;
-axios.defaults.baseURL = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '';
 const pages = [['/india','India',{ country: 'India' }],['/world','World',{ world: 1 }],['/uttar-pradesh','उत्तर प्रदेश',{ state: 'Uttar Pradesh' }],
   ['/uttar-pradesh/maharajganj','महाराजगंज',{ state: 'Uttar Pradesh', district: 'Maharajganj' }]];
 function AdminGuard({ children }) {

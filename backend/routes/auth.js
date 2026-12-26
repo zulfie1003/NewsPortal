@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import Admin from '../models/Admin.js';
-import { createToken, passwordsMatch, requireAdmin, sessionCookieName, sessionCookieOptions } from '../auth.js';
+import { clearSessionCookieOptions, createToken, passwordsMatch, requireAdmin, sessionCookieName, sessionCookieOptions } from '../auth.js';
 import { requestOriginIsAllowed } from '../config/origin.js';
 
 const router = Router();
@@ -26,7 +26,7 @@ router.post('/login', sameOrigin, loginLimit, async (req, res, next) => {
 
 router.get('/me', requireAdmin, (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ email: req.admin.email, name: req.admin.name }); });
 router.post('/logout', sameOrigin, (req, res) => {
-  res.clearCookie(sessionCookieName, sessionCookieOptions());
+  res.clearCookie(sessionCookieName, clearSessionCookieOptions());
   res.status(204).end();
 });
 export default router;

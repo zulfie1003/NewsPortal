@@ -68,6 +68,11 @@ export function sessionCookieOptions() {
   };
 }
 
+export function clearSessionCookieOptions() {
+  const { maxAge, ...options } = sessionCookieOptions();
+  return options;
+}
+
 export async function requireAdmin(req, res, next) {
   const token = cookieValue(req, sessionCookieName) || req.get('authorization')?.replace(/^Bearer\s+/i, '');
   const claims = readToken(token);
