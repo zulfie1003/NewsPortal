@@ -120,9 +120,6 @@ export default function Layout({ children }) {
           </div>
         )}
       </header>
-      {t("demo") && (
-        <p className="text-center text-sm bg-amber-100 py-1">{t("demo")}</p>
-      )}
       <main className="mx-auto w-full max-w-7xl flex-1 p-4">{children}</main>
       <Footer />
     </div>
