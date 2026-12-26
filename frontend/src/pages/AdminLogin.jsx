@@ -24,7 +24,7 @@ export default function AdminLogin() {
 
   return <section className="mx-auto max-w-md rounded border bg-white p-6 shadow-sm">
     <h1 className="text-2xl font-extrabold text-navy">Admin login</h1>
-    <p className="mt-1 text-sm text-gray-600">Sign in to view the Bharat Drishti dashboard.</p>
+    <p className="mt-1 text-sm text-gray-600">Sign in to view the CT News dashboard.</p>
     <form onSubmit={submit} className="mt-5 space-y-4">
       <label className="block font-semibold">Email
         <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded border p-2" />

@@ -1,4 +1,4 @@
-const key = 'bd-admin-session';
+const key = 'ct-news-admin-session';
 
 // Authentication itself lives only in a Secure, HttpOnly cookie set by the API.
 // This marker is not a credential; it simply avoids an unnecessary request while navigating.

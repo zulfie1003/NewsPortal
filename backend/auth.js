@@ -5,7 +5,7 @@ import Admin from './models/Admin.js';
 const scrypt = promisify(crypto.scrypt);
 const tokenLifetime = 60 * 60 * 8;
 
-export const sessionCookieName = 'bd_admin_session';
+export const sessionCookieName = 'ct_news_admin_session';
 
 function secret() {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)

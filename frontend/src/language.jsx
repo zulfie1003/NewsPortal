@@ -9,13 +9,15 @@ copy.en.breaking = 'BREAKING NEWS';
 copy.hi.breaking = 'ब्रेकिंग न्यूज़';
 copy.en.demo = '';
 copy.hi.demo = '';
+copy.en.liveDescription = 'Watch live coverage posted by the CT News editorial team.';
+copy.hi.liveDescription = 'CT News संपादकीय टीम द्वारा पोस्ट की गई लाइव कवरेज देखें।';
 copy.en.uploadImagesHelp = 'Upload featured and gallery images only (JPG, PNG, WebP, GIF; maximum 10 MB). For videos and shorts, paste a YouTube, Instagram, or Facebook link above.';
 copy.hi.uploadImagesHelp = 'केवल मुख्य और गैलरी तस्वीरें अपलोड करें (JPG, PNG, WebP, GIF; अधिकतम 10 MB)। वीडियो और शॉर्ट्स के लिए ऊपर YouTube, Instagram या Facebook लिंक लगाएँ।';
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(() => localStorage.getItem('bd-language') || 'hi');
-  useEffect(() => { localStorage.setItem('bd-language', language); document.documentElement.lang = language; }, [language]);
+  const [language, setLanguage] = useState(() => localStorage.getItem('ct-news-language') || 'hi');
+  useEffect(() => { localStorage.setItem('ct-news-language', language); document.documentElement.lang = language; }, [language]);
   const value = useMemo(() => ({ language, setLanguage, t: (key) => copy[language][key] || key }), [language]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

@@ -1,4 +1,4 @@
-# Bharat Drishti
+# CT News
 
 Hindi/English news platform with a React frontend, Express API, MongoDB, and a protected editorial workspace.
 

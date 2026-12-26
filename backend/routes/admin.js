@@ -47,6 +47,7 @@ function imageExtension(buffer) {
 router.use(requireSameOrigin, requireAdmin, (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 const safe = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 const clean = (value) => typeof value === 'string' ? value.trim() : '';
+const slugFrom = (value) => clean(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const isImageUrl = (value) => !value || value.startsWith('/uploads/') || /^https?:\/\//i.test(value);
 const asArray = (value) => Array.isArray(value) ? value.map(clean).filter(Boolean) : clean(value).split('\n').map((item) => item.trim()).filter(Boolean);
 const isSocialVideoUrl = (value) => {
@@ -59,20 +60,21 @@ const isSocialVideoUrl = (value) => {
 
 function articleData(body) {
   const title = clean(body.title);
-  const slug = clean(body.slug).toLowerCase();
+  const slug = clean(body.slug).toLowerCase() || slugFrom(title) || `news-${Date.now()}`;
   const featuredImage = clean(body.featuredImage);
   const video = clean(body.video);
   const gallery = asArray(body.gallery);
-  if (!title || !slug || !clean(body.content)) throw Object.assign(new Error('Title, slug, and article content are required.'), { status: 400 });
+  const format = ['article', 'image', 'video', 'short', 'live'].includes(body.format) ? body.format : 'article';
+  const content = clean(body.content) || (['video', 'short', 'live'].includes(format) ? clean(body.summary) || title : '');
+  if (!title || !slug || !content) throw Object.assign(new Error('Title and article content are required.'), { status: 400 });
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw Object.assign(new Error('Slug may only contain lowercase letters, numbers, and hyphens.'), { status: 400 });
   if (![featuredImage, ...gallery].every(isImageUrl)) throw Object.assign(new Error('Image links must be http(s) URLs or uploaded image files.'), { status: 400 });
   if (!isSocialVideoUrl(video)) throw Object.assign(new Error('Video links must be from YouTube, Instagram, or Facebook.'), { status: 400 });
   const status = body.status === 'published' ? 'published' : 'draft';
-  const format = ['article', 'image', 'video', 'short', 'live'].includes(body.format) ? body.format : 'article';
   const language = body.language === 'en' ? 'en' : 'hi';
   return {
     title, slug, featuredImage, video, gallery, status, format, language,
-    summary: clean(body.summary), content: clean(body.content), category: clean(body.category), country: clean(body.country),
+    summary: clean(body.summary), content, category: clean(body.category), country: clean(body.country),
     state: clean(body.state), district: clean(body.district), location: clean(body.location), author: clean(body.author),
     sourceUrl: clean(body.sourceUrl), tags: asArray(body.tags), isBreaking: Boolean(body.isBreaking),
     isTrending: Boolean(body.isTrending), isFeatured: Boolean(body.isFeatured),

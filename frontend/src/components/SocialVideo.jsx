@@ -15,6 +15,6 @@ function embedUrl(value) {
 
 export default function SocialVideo({ url }) {
   const source = embedUrl(url);
-  if (!source) return <a className="mt-4 block text-brand underline" href={url} target="_blank" rel="noreferrer">Watch video</a>;
+  if (!source) return <p className="mt-4 text-sm text-brand">This video link cannot be previewed. Paste a YouTube, Instagram, or Facebook video link.</p>;
   return <div className="mt-4 aspect-video overflow-hidden bg-black"><iframe className="h-full w-full" src={source} title="Embedded social video" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /></div>;
 }
