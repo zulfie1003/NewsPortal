@@ -6,11 +6,17 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /readyz
+    disk:
+      name: ct-news-uploads
+      mountPath: /var/data
+      sizeGB: 10
     envVars:
       - key: NODE_VERSION
         value: 22
       - key: NODE_ENV
         value: production
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
       - key: FRONTEND_ORIGIN
         sync: false
       - key: MONGO_URI

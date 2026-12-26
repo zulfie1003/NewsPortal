@@ -13,7 +13,9 @@ import { requireAdmin } from '../auth.js';
 import { requestOriginIsAllowed } from '../config/origin.js';
 
 const router = Router();
-const uploadDirectory = path.join(process.cwd(), 'uploads');
+// In production this can point at a persistent disk (for example, Render's
+// /var/data/uploads). Locally and in Docker it continues to use ./uploads.
+const uploadDirectory = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
 fs.mkdirSync(uploadDirectory, { recursive: true });
 const acceptedTypes = new Map([
   ['image/jpeg', '.jpg'], ['image/png', '.png'], ['image/webp', '.webp'], ['image/gif', '.gif'],

@@ -7,8 +7,8 @@ const copy = {
 // Development seed data remains marked in the database; production UI itself must not be branded as a demo.
 copy.en.breaking = 'BREAKING NEWS';
 copy.hi.breaking = 'ब्रेकिंग न्यूज़';
-copy.en.demo = '';
-copy.hi.demo = '';
+copy.en.demo = 'SAMPLE: All news is fictional.';
+copy.hi.demo = 'नमूना: सभी खबरें काल्पनिक हैं।';
 copy.en.liveDescription = 'Watch live coverage posted by the CT News editorial team.';
 copy.hi.liveDescription = 'CT News संपादकीय टीम द्वारा पोस्ट की गई लाइव कवरेज देखें।';
 copy.en.uploadImagesHelp = 'Upload featured and gallery images only (JPG, PNG, WebP, GIF; maximum 10 MB). For videos and shorts, paste a YouTube, Instagram, or Facebook link above.';

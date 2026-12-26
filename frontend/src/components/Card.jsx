@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "../language.jsx";
+import { mediaUrl } from "../mediaUrl.js";
 export default function Card({ n, small, big }) {
   const { language } = useLanguage();
   return (
@@ -16,7 +17,7 @@ export default function Card({ n, small, big }) {
       >
         {n.featuredImage ? (
           <img
-            src={n.featuredImage}
+            src={mediaUrl(n.featuredImage)}
             alt={n.title}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"

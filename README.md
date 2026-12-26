@@ -53,6 +53,8 @@ Public API: `GET /api/news` (with category, state, district, country, world, for
 
 If the frontend and API are deployed to different domains (for example, two Render services), set `FRONTEND_ORIGIN` on the API to the exact frontend origin, such as `https://ct-news-frontend.onrender.com`. The API then permits credentialed requests only from that origin. Set `VITE_API_URL` during the frontend build to the API origin (for example `https://ct-news-backend.onrender.com`); see `frontend/.env.production.example`. Deploy both services with HTTPS.
 
+Uploaded images are stored under `/uploads` on the API. When frontend and API use separate domains, `VITE_API_URL` is required so the frontend loads these images from the API rather than its own static host. The included Render Blueprint uses `UPLOAD_DIR=/var/data/uploads` with a persistent backend disk, so uploads survive redeploys. For an existing Render service, add a persistent disk mounted at `/var/data` and set that environment variable manually.
+
 ### Render and React Router
 
 For a Render Static Site, add a **Rewrite** rule—not a redirect—from `/*` to `/index.html`. This is required for direct links and refreshes of routes such as `/wp-admin/login`. The included `render.yaml` configures this automatically for a Blueprint deployment.

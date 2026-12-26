@@ -1,5 +1,6 @@
 import { useLanguage } from "../language.jsx";
 import useGet from "../useGet.js";
+import { mediaUrl } from "../mediaUrl.js";
 
 function Profile({ person, fallback, label, defaultBio }) {
   if (!person?.name && !person?.image && !person?.bio) return null;
@@ -8,7 +9,7 @@ function Profile({ person, fallback, label, defaultBio }) {
       <div className="aspect-[4/3] bg-gray-100">
         {person.image ? (
           <img
-            src={person.image}
+            src={mediaUrl(person.image)}
             alt={person.name || label}
             className="h-full w-full object-cover object-top"
           />
