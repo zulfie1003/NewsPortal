@@ -58,3 +58,7 @@ New uploaded images are stored in Cloudinary and the API saves Cloudinary's perm
 ### Render and React Router
 
 For a Render Static Site, add a **Rewrite** rule—not a redirect—from `/*` to `/index.html`. This is required for direct links and refreshes of routes such as `/wp-admin/login`. The included `render.yaml` configures this automatically for a Blueprint deployment.
+
+### Search indexing
+
+Set `SITE_URL` on the backend to the canonical public frontend URL, for example `https://www.ctnews.in` (or `https://ct-news-frontend.onrender.com` before connecting a domain). The frontend proxies `/robots.txt` and `/sitemap.xml` to the API, which generates a sitemap for published, non-demo articles. After deployment, add `https://your-domain/sitemap.xml` to Google Search Console and request indexing for the homepage and important articles. SEO code improves crawlability and presentation; search position depends on editorial quality, authority, and competition.

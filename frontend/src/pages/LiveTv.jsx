@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import useGet from '../useGet.js';
+import { useSeo } from '../seo.js';
 import { useLanguage } from '../language.jsx';
 import SocialVideo from '../components/SocialVideo.jsx';
 
 export default function LiveTv() {
+  useSeo({ title: 'Live TV | CT News', description: 'Watch live news coverage from CT News.' });
   const { t } = useLanguage();
   const { data = { items: [] }, error } = useGet('/api/news', { format: 'live' });
   const live = data.items;

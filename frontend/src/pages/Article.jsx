@@ -3,10 +3,22 @@ import useGet from '../useGet.js';
 import { useLanguage } from '../language.jsx';
 import SocialVideo from '../components/SocialVideo.jsx';
 import { mediaUrl } from '../mediaUrl.js';
+import { useSeo } from '../seo.js';
 export default function Article() {
   const { language, t } = useLanguage();
   const { slug } = useParams();
   const { data: n, error } = useGet(`/api/news/${encodeURIComponent(slug)}`);
+  const image = mediaUrl(n?.featuredImage);
+  const title = n ? `${n.title} | CT News` : 'CT News | India and World News';
+  const schema = n ? {
+    '@context': 'https://schema.org', '@type': 'NewsArticle', headline: n.title,
+    description: n.summary || n.content?.slice(0, 160), mainEntityOfPage: window.location.href,
+    datePublished: n.publishedAt, dateModified: n.updatedAt || n.publishedAt,
+    ...(image ? { image: [image] } : {}),
+    ...(n.author ? { author: { '@type': 'Person', name: n.author } } : {}),
+    publisher: { '@type': 'Organization', name: 'CT News' },
+  } : undefined;
+  useSeo({ title, description: n?.summary || n?.content?.slice(0, 160), image, type: n ? 'article' : 'website', schema });
   if (!n) return <p>{error || t('loading')}</p>;
   const articleUrl = window.location.href;
   const shareText = encodeURIComponent(`${n.title} ${articleUrl}`);

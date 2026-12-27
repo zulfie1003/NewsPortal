@@ -1,6 +1,7 @@
 import { useLanguage } from "../language.jsx";
 import useGet from "../useGet.js";
 import { mediaUrl } from "../mediaUrl.js";
+import { useSeo } from '../seo.js';
 
 function Profile({ person, fallback, label, defaultBio }) {
   if (!person?.name && !person?.image && !person?.bio) return null;
@@ -35,6 +36,7 @@ function Profile({ person, fallback, label, defaultBio }) {
 }
 
 export default function About() {
+  useSeo({ title: 'About CT News', description: 'Learn about CT News, our editorial mission, vision, and leadership.' });
   const { language } = useLanguage();
   const { data: settings } = useGet("/api/site");
   const hi = language === "hi";

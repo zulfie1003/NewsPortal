@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
+import { useSeo } from '../seo.js';
 import Card from '../components/Card.jsx';
 import { useLanguage } from '../language.jsx';
 function Feed({ params, labels }) {
@@ -31,7 +32,8 @@ function Feed({ params, labels }) {
     </div>
   </>);
 }
-export default function Listing({ title, params }) {
+export default function Listing({ title, params, seo = true }) {
+  useSeo({ enabled: seo, title: title ? `${title} | CT News` : 'Latest News | CT News' });
   const { t, language } = useLanguage();
   const { name } = useParams();
   const p = params || { category: name };

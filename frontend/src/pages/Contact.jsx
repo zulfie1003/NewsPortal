@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import axios from 'axios';
+import { useSeo } from '../seo.js';
 import { useLanguage } from '../language.jsx';
 import useGet from '../useGet.js';
 
 export default function Contact() {
+  useSeo({ title: 'Contact CT News', description: 'Contact the CT News editorial team with news tips, feedback, and enquiries.' });
   const { language } = useLanguage();
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('');

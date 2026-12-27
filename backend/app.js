@@ -7,6 +7,7 @@ import auth from './routes/auth.js';
 import admin from './routes/admin.js';
 import contact from './routes/contact.js';
 import site from './routes/site.js';
+import seo from './routes/seo.js';
 import { cors } from './config/origin.js';
 const app = express();
 app.disable('x-powered-by');
@@ -26,6 +27,7 @@ app.use('/api/auth', auth);
 app.use('/api/admin', admin);
 app.use('/api/contact', contact);
 app.use('/api/site', site);
+app.use('/api/seo', seo);
 app.use('/api/news', news);
 app.use((err, req, res, next) => {
   console.error(err);
